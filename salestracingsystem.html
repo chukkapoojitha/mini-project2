@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sales Tracking App</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Arial, sans-serif;
+}
+
+body{
+    background:#f4f6f9;
+    padding:20px;
+}
+
+.container{
+    max-width:1000px;
+    margin:auto;
+}
+
+h1{
+    text-align:center;
+    margin-bottom:20px;
+    color:#333;
+}
+
+.card{
+    background:white;
+    padding:20px;
+    border-radius:10px;
+    box-shadow:0 2px 10px rgba(0,0,0,0.1);
+    margin-bottom:20px;
+}
+
+.form-group{
+    margin-bottom:15px;
+}
+
+label{
+    display:block;
+    margin-bottom:5px;
+    font-weight:bold;
+}
+
+input{
+    width:100%;
+    padding:10px;
+    border:1px solid #ccc;
+    border-radius:5px;
+}
+
+button{
+    background:#007bff;
+    color:white;
+    border:none;
+    padding:10px 15px;
+    border-radius:5px;
+    cursor:pointer;
+}
+
+button:hover{
+    background:#0056b3;
+}
+
+table{
+    width:100%;
+    border-collapse:collapse;
+}
+
+table th,
+table td{
+    border:1px solid #ddd;
+    padding:10px;
+    text-align:center;
+}
+
+table th{
+    background:#007bff;
+    color:white;
+}
+
+.delete-btn{
+    background:red;
+}
+
+.delete-btn:hover{
+    background:darkred;
+}
+
+.summary{
+    display:flex;
+    justify-content:space-between;
+    flex-wrap:wrap;
+    gap:15px;
+}
+
+.summary-box{
+    flex:1;
+    min-width:200px;
+    background:#28a745;
+    color:white;
+    padding:20px;
+    border-radius:10px;
+    text-align:center;
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+
+<h1>Sales Tracking App</h1>
+
+<div class="card">
+    <h2>Add Sale</h2>
+
+    <div class="form-group">
+        <label>Product Name</label>
+        <input type="text" id="product">
+    </div>
+
+    <div class="form-group">
+        <label>Quantity</label>
+        <input type="number" id="quantity">
+    </div>
+
+    <div class="form-group">
+        <label>Price (₹)</label>
+        <input type="number" id="price">
+    </div>
+
+    <button onclick="addSale()">Add Sale</button>
+</div>
+
+<div class="summary">
+    <div class="summary-box">
+        <h3>Total Sales</h3>
+        <h2 id="totalSales">₹0</h2>
+    </div>
+
+    <div class="summary-box">
+        <h3>Total Orders</h3>
+        <h2 id="totalOrders">0</h2>
+    </div>
+</div>
+
+<div class="card">
+    <h2>Sales Records</h2>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Product</th>
+                <th>Qty</th>
+                <th>Price</th>
+                <th>Total</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody id="salesTable"></tbody>
+    </table>
+</div>
+
+</div>
+
+<script>
+// Simulated Backend using LocalStorage
+
+let sales = JSON.parse(localStorage.getItem("sales")) || [];
+
+function saveData(){
+    localStorage.setItem("sales", JSON.stringify(sales));
+}
+
+function addSale(){
+
+    let product = document.getElementById("product").value;
+    let quantity = parseInt(document.getElementById("quantity").value);
+    let price = parseFloat(document.getElementById("price").value);
+
+    if(!product || !quantity || !price){
+        alert("Please fill all fields");
+        return;
+    }
+
+    let sale = {
+        id: Date.now(),
+        product,
+        quantity,
+        price,
+        total: quantity * price
+    };
+
+    sales.push(sale);
+
+    saveData();
+    renderSales();
+
+    document.getElementById("product").value = "";
+    document.getElementById("quantity").value = "";
+    document.getElementById("price").value = "";
+}
+
+function deleteSale(id){
+    sales = sales.filter(item => item.id !== id);
+    saveData();
+    renderSales();
+}
+
+function renderSales(){
+
+    let table = document.getElementById("salesTable");
+    table.innerHTML = "";
+
+    let totalSales = 0;
+
+    sales.forEach(sale => {
+
+        totalSales += sale.total;
+
+        table.innerHTML += `
+        <tr>
+            <td>${sale.product}</td>
+            <td>${sale.quantity}</td>
+            <td>₹${sale.price}</td>
+            <td>₹${sale.total}</td>
+            <td>
+                <button class="delete-btn"
+                onclick="deleteSale(${sale.id})">
+                Delete
+                </button>
+            </td>
+        </tr>`;
+    });
+
+    document.getElementById("totalSales").innerText =
+        "₹" + totalSales.toFixed(2);
+
+    document.getElementById("totalOrders").innerText =
+        sales.length;
+}
+
+renderSales();
+</script>
+
+</body>
+</html>
