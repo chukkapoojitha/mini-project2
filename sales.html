@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Sales Prediction</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f4f4;
+            text-align: center;
+            margin-top: 80px;
+        }
+        .box {
+            width: 350px;
+            margin: auto;
+            padding: 20px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 0 10px gray;
+        }
+        input, button {
+            width: 90%;
+            padding: 10px;
+            margin: 10px;
+        }
+        h2 {
+            color: #2c3e50;
+        }
+    </style>
+</head>
+<body>
+
+<div class="box">
+    <h2>Sales Prediction</h2>
+
+    <input type="number" id="advertising" placeholder="Enter Advertising Budget">
+
+    <button onclick="predictSales()">Predict</button>
+
+    <h3 id="result"></h3>
+</div>
+
+<script>
+function predictSales() {
+    let budget = parseFloat(document.getElementById("advertising").value);
+
+    if (isNaN(budget)) {
+        document.getElementById("result").innerHTML = "Please enter a valid budget.";
+        return;
+    }
+
+    // Simple Linear Formula
+    let sales = (2.5 * budget + 100).toFixed(2);
+
+    document.getElementById("result").innerHTML =
+        "Predicted Sales = ₹ " + sales;
+}
+</script>
+
+</body>
+</html>
